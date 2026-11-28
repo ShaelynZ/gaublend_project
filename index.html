@@ -544,10 +544,7 @@
                         label.textContent = step;
 
                         const file = `${DIR}/${PREFIX}_basis_${b}_step${step}.png`;
-                        img.src = `${DIR}/${PREFIX}_basis_${b}_step${step}.png`
-                                  .split("/")
-                                  .map((part, i) => i === 0 ? part : encodeURIComponent(part))
-                                  .join("/");
+                        img.src = `${DIR}/${PREFIX}_basis_${b}_step${step}.webp`;
                       }
 
                       slider.addEventListener("input", update);
@@ -610,10 +607,7 @@
                         label.textContent = step;
 
                         const file = `${DIR}/${PREFIX}_basis_${b}_step${step}.png`;
-                        img.src = `${DIR}/${PREFIX}_basis_${b}_step${step}.png`
-                                  .split("/")
-                                  .map((part, i) => i === 0 ? part : encodeURIComponent(part))
-                                  .join("/");
+                        img.src = `${DIR}/${PREFIX}_basis_${b}_step${step}.webp`;
                       }
 
                       slider.addEventListener("input", update);
