@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>GauBlend: Dynamic Gaussian Blending Bases via One-Step Diffusion for One-Shot Animatable Head Avatars</title>
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PYVRSFMDRL"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+
+    gtag('js', new Date());
+
+    gtag('config', 'G-PYVRSFMDRL');
+  </script>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+
+
+  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <!-- <link rel="icon" href="./static/images/favicon.svg"> -->
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/bulma-carousel.min.js"></script>
+  <script src="./static/js/bulma-slider.min.js"></script>
+  <script src="./static/js/index.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const groups = document.querySelectorAll('.video-carousel-group');
+      groups.forEach((group) => {
+
+        const carousel = group.querySelectorAll('.carousel')[0];
+        console.log(carousel)
+        const items = group.querySelectorAll('.item');
+        const count = items.length;
+
+        const carouselInstance = bulmaCarousel.attach('#results-carousel', {
+          slidesToShow: 1,
+          slidesToScroll: 1,
+          autoplay: false,
+          pagination: false,
+          navigation: false,
+        });
+
+        const thumbnails = group.querySelectorAll('.thumbnail-item');
+        const slider = carousel.querySelector('.slider');
+        const slides = carousel.querySelectorAll('.item');
+
+        function getSlideWidth() {
+          return carousel.offsetWidth;
+        }
+        
+        function goToSlide(index) {
+          const slideWidth = getSlideWidth();
+          slider.style.transition = 'transform 0.3s ease';
+          slider.style.transform = `translateX(-${index * slideWidth}px)`;
+          
+          thumbnails.forEach(t => t.classList.remove('active'));
+          thumbnails[index].classList.add('active');
+          
+          slides.forEach(slide => {
+            const video = slide.querySelector('video');
+            if (video) video.pause();
+          });
+          
+          const currentVideo = slides[index].querySelector('video');
+          if (currentVideo) {
+            currentVideo.play().catch(e => console.log('播放失败:', e));
+          }
+        }
+        
+        thumbnails.forEach((thumbnail, index) => {
+          thumbnail.addEventListener('click', () => goToSlide(index));
+        });
+        
+        goToSlide(0);
+        
+        window.addEventListener('resize', () => {
+          const activeIndex = Array.from(thumbnails).findIndex(t => t.classList.contains('active'));
+          if (activeIndex >= 0) {
+            goToSlide(activeIndex);
+          }
+        });
+      });
+    });
+  </script>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+</nav>
+
+
+<nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
+      <a class="navbar-item" href="https://shaelynz.github.io/">
+      <span class="icon">
+          <i class="fas fa-home"></i>
+      </span>
+      </a>
+
+      <div class="navbar-item has-dropdown is-hoverable">
+        <a class="navbar-link">
+          More Research
+        </a>
+        <div class="navbar-dropdown">
+          <a class="navbar-item" href="https://shaelynz.github.io/synergize-motion-appearance/">
+            Synergize-Motion-Appearance
+          </a>
+          <a class="navbar-item" href="https://shaelynz.github.io/fhavatar/">
+            FHAvatar
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h2 class="title is-2 publication-title">GauBlend: Dynamic Gaussian Blending Bases <br>via One-Step Diffusion for One-Shot Animatable Head Avatars</h2>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">
+                <a href="https://shaelynz.github.io">Shuling Zhao</a><sup>1,2</sup> &emsp; 
+            <span class="author-block">
+              Andrew Hung<sup>1</sup> &emsp; 
+            <span class="author-block">
+              <a href="https://yaourtb.github.io/">Boyao Zhou</a><sup>2</sup> &emsp; 
+            <span class="author-block">
+              <a href="https://www.danxurgb.net/">Dan Xu</a><sup>1</sup>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><sup>1</sup>The Hong Kong University of Science and Technology &emsp; 
+            <span class="author-block"><sup>2</sup>Ant Group</span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <!-- PDF Link. -->
+              <span class="link-block">
+                <a href=""
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="ai ai-arxiv"></i>
+                  </span>
+                  <span>arXiv</span>
+                </a>
+              </span>
+
+              <!-- Code Link. -->
+              <span class="link-block">
+                <a href="https://github.com/ShaelynZ/gaublend"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fab fa-github"></i>
+                  </span>
+                  <span>Code</span>
+                  </a>
+              </span>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <div style="text-align: center;">
+        <video id="demo_self_reenactment_1" autoplay muted loop playsinline height="100%">
+              <source src="./static/videos/teaser_video_full_3d.mp4"
+                      type="video/mp4">
+          </video>
+      </div>
+      <h2 class="subtitle has-text-centered">
+        <font size=3>
+        <b>TL;DR</b>: From a single source image, GauBlend generates a canonical Gaussian avatar with a dynamic appearance blending basis via one-step diffusion. The basis can be efficient blended with driving expressions, enabling natural animation at 114 FPS.
+        </font> 
+      </h2>
+    </div>
+  </div>
+</section>
+
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <!-- Abstract. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            One-shot animatable head avatar reconstruction aims to reconstruct a 3D head from a single image and animate it under novel motions. Although recent feed-forward methods have advanced the field with large regression-based transformers, it remains challenging to efficiently model detailed, expression-dependent appearance from a single input image. Consequently, they often produce avatars with stiff expressions and slow animation. In this work, we propose GauBlend, a one-step diffusion model that generates a canonical Gaussian avatar with a dynamic appearance blending basis, enabling efficient dynamic appearance modeling during animation. To address the ill-posed nature of one-shot reconstruction, we integrate a 3D canonical avatar representation into a 2D diffusion pipeline, directly generating, animating, and rendering it at each timestep during training. This enables effective 2D supervision while preserving 3D consistency. Furthermore, we design a dynamic Gaussian blending basis that explicitly contains the dynamic appearance variations of the input subject to enhance the canonical avatar. The basis can be efficiently blended with a driving expression code to model expression-dependent details, resulting in more natural and faster avatar animation. We further improve reconstruction fidelity through pixel-aligned Gaussian regularization and a two-stage training strategy. At inference, GauBlend generates the canonical Gaussian avatar in a single step. Extensive experiments show that GauBlend achieves state-of-the-art performance in one-shot feed-forward animatable head reconstruction and supports animation at 114 FPS.
+          </p>
+        </div>
+      </div>
+    </div>
+    <!--/ Abstract. -->
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <div class="content has-text-justified">
+
+            <!-- Method. -->
+            <div style="text-align: center;">
+                <h2 class="title is-3">Method</h2>
+            </div>
+
+            <div style="text-align: center;">
+                <img src="static/images/framework.jpg"
+                class="body"
+                alt="Framework Overview. " width="100%"/>
+            </div>
+            <p>
+                <b>Framework of GauBlend.</b> Given a source image, (a) <b>Canonical Avatar Diffusion Model (CADM)</b> uses it as the image condition, along with camera-view, head-pose, and expression maps for the source image and 3DMM motions for the noisy images as additional conditions. It directly generates a UV-space canonical Gaussian avatar with a dynamic Gaussian blending basis at each timestep, which is then animated and rendered to denoise the images during training. (b) During animation, <b>Dynamic Gaussian Basis Blending (DGBB)</b> uses a driving expression code to transform the canonical representation into an animated avatar with expression-dependent appearance, which can then be rendered into an output image under a given camera pose.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>  
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <div class="content has-text-justified">
+            <!-- Results. -->
+            <div style="text-align: center;">
+                <h2 class="title is-3">Results</h2>
+            
+
+            <div style=font-size:30px>
+              <p>
+                <b>
+                  Comparison with State-of-the-art Methods
+                </b>
+              </p>
+            </div>
+            <br />
+
+
+            <div style=font-size:25px>
+              <p>
+                <b>
+                  Self-reenactment
+                </b>
+              </p>
+            </div>
+            <br />
+
+            <!-- <video id="demo_self_reenactment_1" autoplay muted loop playsinline height="100%">
+              <source src="./static/videos/self_reenactment_1_aligned.mp4"
+                      type="video/mp4">
+            </video>
+            <br />
+            <br />
+            <br />
+
+            <video id="demo_self_reenactment_2" autoplay muted loop playsinline height="100%">
+              <source src="./static/videos/self_reenactment_2_aligned.mp4"
+                      type="video/mp4">
+            </video> -->
+
+            <div class="container is-max-desktop">
+              <div class="video-carousel-group">
+                <div id="results-carousel" class="carousel results-carousel" data-group="group1">
+                  <div class="item item-self_reenactment_1">
+                    <video id="demo_self_reenactment_1" autoplay muted loop playsinline height="100%">
+                      <source src="./static/videos/self_reenactment_1_aligned.mp4"
+                              type="video/mp4">
+                  </video>
+                  </div>
+                  <div class="item item-self_reenactment_2">
+                    <video id="demo_self_reenactment_2" autoplay muted loop playsinline height="100%">
+                      <source src="./static/videos/self_reenactment_2_aligned.mp4"
+                              type="video/mp4">
+                    </video>
+                  </div>
+                </div>
+
+                <div class="thumbnail-navigation" data-group="group1">
+                  <div class="thumbnail-container">
+                    <div class="thumbnail-item active" data-index="0">
+                      <img src="static/images/self_1.jpg" alt="Video 1">
+                    </div>
+                    <div class="thumbnail-item" data-index="1">
+                      <img src="static/images/self_2.jpg" alt="Video 2">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- <p>
+            Our method most accurately captures the driving motion (around the eyes and mouth) while effectively preserving the source appearance (the skin tone and eye color).
+            </p> -->
+            <br />
+            <br />
+
+            <div style=font-size:25px>
+              <p>
+                <b>
+                  Cross-identity Reenactment
+                </b>
+              </p>
+            </div>
+            <br />
+
+            <!-- <video id="demo_cross_id_reenactment_1" autoplay muted loop playsinline height="100%">
+              <source src="./static/videos/cross_id_reenactment_1_aligned.mp4"
+                      type="video/mp4">
+            </video>
+            <br />
+            <br />
+            <br />
+
+            <video id="demo_cross_id_reenactment_2" autoplay muted loop playsinline height="100%">
+              <source src="./static/videos/cross_id_reenactment_2_aligned.mp4"
+                      type="video/mp4">
+            </video>
+            <br />
+            <br />
+            <br />
+
+            <video id="demo_cross_id_reenactment_3" autoplay muted loop playsinline height="100%">
+              <source src="./static/videos/cross_id_reenactment_3_aligned.mp4"
+                      type="video/mp4">
+            </video>
+            <br />
+            <br />
+            <br />
+
+            <video id="demo_cross_id_reenactment_4" autoplay muted loop playsinline height="100%">
+              <source src="./static/videos/cross_id_reenactment_4_aligned.mp4"
+                      type="video/mp4">
+            </video> -->
+
+            <div class="container is-max-desktop">
+                  <div class="video-carousel-group">
+                    <div id="results-carousel" class="carousel results-carousel" data-group="group2">
+                      <div class="item item-cross_id_reenactment_1">
+                        <video id="demo_cross_id_reenactment_1" autoplay muted loop playsinline height="100%">
+                          <source src="./static/videos/cross_id_reenactment_1_aligned.mp4"
+                                  type="video/mp4">
+                      </video>
+                      </div>
+                      <div class="item item-cross_id_reenactment_2">
+                        <video id="demo_cross_id_reenactment_2" autoplay muted loop playsinline height="100%">
+                          <source src="./static/videos/cross_id_reenactment_2_aligned.mp4"
+                                  type="video/mp4">
+                        </video>
+                      </div>
+                      <div class="item item-cross_id_reenactment_3">
+                        <video id="demo_cross_id_reenactment_3" autoplay muted loop playsinline height="100%">
+                          <source src="./static/videos/cross_id_reenactment_3_aligned.mp4"
+                                  type="video/mp4">
+                        </video>
+                      </div>
+                      <div class="item item-cross_id_reenactment_4">
+                        <video id="demo_cross_id_reenactment_4" autoplay muted loop playsinline height="100%">
+                          <source src="./static/videos/cross_id_reenactment_4_aligned.mp4"
+                                  type="video/mp4">
+                        </video>
+                      </div>
+                    </div>
+
+                    <div class="thumbnail-navigation" data-group="group2">
+                      <div class="thumbnail-container">
+                        <div class="thumbnail-item active" data-index="0">
+                          <img src="static/images/cross_1.jpg" alt="Video 1">
+                        </div>
+                        <div class="thumbnail-item" data-index="1">
+                          <img src="static/images/cross_2.jpg" alt="Video 2">
+                        </div>
+                        <div class="thumbnail-item" data-index="2">
+                          <img src="static/images/cross_3.jpg" alt="Video 3">
+                        </div>
+                        <div class="thumbnail-item" data-index="3">
+                          <img src="static/images/cross_4.jpg" alt="Video 4">
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+            </div>
+
+            <!-- <p>
+            Our method most accurately captures the driving motion (around the eyes and mouth) while effectively preserving the source appearance (the skin tone and eye color).
+            </p> -->
+            <br />
+
+            <div style=font-size:30px>
+              <p>
+                <b>
+                  Ablation Study
+                </b>
+              </p>
+            </div>
+            <br />
+
+            
+            
+
+
+            <div style=font-size:25px>
+              <p>
+                <b>
+                  Visualization of the dynamic Gaussian blending bases
+                </b>
+              </p>
+            </div>
+            <br />
+
+            <p class="has-text-centered is-size-6" style="color: #666; margin-bottom: 1rem;">
+              Drag the sliders to move along each principal component (PC) direction of the dynamic Gaussian blending basis and observe the changes in the rendered avatar.
+            </p>
+
+            
+            <div id="basis-demo">
+              <section id="basis-sample-1" aria-label="Sample 1">
+                <!-- sample_1 -->
+                  <div class="container">
+                    <div id="basis-grid-1" class="basis-grid"></div>
+                  </div>
+
+                  <style>
+                    #basis-demo > section[hidden] {
+                      display: none;
+                    }
+
+                    #basis-demo button.thumbnail-item {
+                      max-width: 56px;
+                      padding: 0;
+                      background: transparent;
+                    }
+
+                    .basis-grid {
+                      display: grid;
+                      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+                      gap: 1rem;
+                    }
+                    .basis-card {
+                      min-width: 0;
+                      padding: 1rem;
+                      border: 1px solid #ddd;
+                      border-radius: 8px;
+                    }
+                    .basis-card img {
+                      display: block;
+                      width: 100%;
+                      height: 190px;
+                      object-fit: contain;
+                    }
+                    .basis-card input {
+                      width: 100%;
+                    }
+                  </style>
+
+                  <script>
+                  (() => {
+                    const DIR = "./static/images/sample_1";
+                    const PREFIX =
+                      "sample_1";
+
+                    const stepsPerBasis = {
+                      2: 20, 3: 20, 4: 20, 5: 20, 6: 20
+                    };
+
+                    const grid = document.querySelector("#basis-grid-1");
+
+                    const sourceCard = document.createElement("section");
+                    sourceCard.className = "basis-card";
+                    sourceCard.innerHTML = `
+                      <h3 class="title is-5">Source Image</h3>
+                      <img src="./static/images/sample_1/sample_1_source.png"
+                          alt="Source image"
+                          style="display:block;width:100%;height:190px;object-fit:contain">
+                    `;
+                    grid.appendChild(sourceCard);
+
+                    Object.entries(stepsPerBasis).forEach(([basis, count]) => {
+                      const b = basis.padStart(2, "0");
+                      const card = document.createElement("section");
+                      card.className = "basis-card";
+                      card.innerHTML = `
+                        <h3 class="title is-5">PC${Number(b) + 1}</h3>
+                        <img alt="Basis ${b}">
+                        <label>Step <span>00</span></label>
+                        <input type="range" min="0" max="${count - 1}" value="0">
+                      `;
+
+                      const img = card.querySelector("img");
+                      const slider = card.querySelector("input");
+                      const label = card.querySelector("label span");
+
+                      function encodePath(path) {
+                        return path.split("/").map(encodeURIComponent).join("/");
+                      }
+
+                      function update() {
+                        const step = String(slider.value).padStart(2, "0");
+                        label.textContent = step;
+
+                        const file = `${DIR}/${PREFIX}_basis_${b}_step${step}.png`;
+                        img.src = `${DIR}/${PREFIX}_basis_${b}_step${step}.png`
+                                  .split("/")
+                                  .map((part, i) => i === 0 ? part : encodeURIComponent(part))
+                                  .join("/");
+                      }
+
+                      slider.addEventListener("input", update);
+                      update();
+                      grid.appendChild(card);
+                    });
+                  })();
+                  </script>
+              </section>
+
+              <section id="basis-sample-2" aria-label="Sample 2" hidden>
+                <!-- sample_2 -->
+                  <div class="container">
+                    <div id="basis-grid-2" class="basis-grid"></div>
+                  </div>
+
+                  <script>
+                  (() => {
+                    const DIR = "./static/images/sample_2";
+                    const PREFIX =
+                      "sample_2";
+
+                    const stepsPerBasis = {
+                      2: 20, 3: 20, 4: 20, 5: 20, 6: 20
+                    };
+
+                    const grid = document.querySelector("#basis-grid-2");
+
+                    const sourceCard = document.createElement("section");
+                    sourceCard.className = "basis-card";
+                    sourceCard.innerHTML = `
+                      <h3 class="title is-5">Source Image</h3>
+                      <img src="./static/images/sample_2/sample_2_source.png"
+                          alt="Source image"
+                          style="display:block;width:100%;height:190px;object-fit:contain">
+                    `;
+                    grid.appendChild(sourceCard);
+
+                    Object.entries(stepsPerBasis).forEach(([basis, count]) => {
+                      const b = basis.padStart(2, "0");
+                      const card = document.createElement("section");
+                      card.className = "basis-card";
+                      card.innerHTML = `
+                        <h3 class="title is-5">PC${Number(b) + 1}</h3>
+                        <img alt="Basis ${b}">
+                        <label>Step <span>00</span></label>
+                        <input type="range" min="0" max="${count - 1}" value="0">
+                      `;
+
+                      const img = card.querySelector("img");
+                      const slider = card.querySelector("input");
+                      const label = card.querySelector("label span");
+
+                      function encodePath(path) {
+                        return path.split("/").map(encodeURIComponent).join("/");
+                      }
+
+                      function update() {
+                        const step = String(slider.value).padStart(2, "0");
+                        label.textContent = step;
+
+                        const file = `${DIR}/${PREFIX}_basis_${b}_step${step}.png`;
+                        img.src = `${DIR}/${PREFIX}_basis_${b}_step${step}.png`
+                                  .split("/")
+                                  .map((part, i) => i === 0 ? part : encodeURIComponent(part))
+                                  .join("/");
+                      }
+
+                      slider.addEventListener("input", update);
+                      update();
+                      grid.appendChild(card);
+                    });
+                  })();
+                  </script>
+              </section>
+
+              <div class="thumbnail-navigation">
+                <div class="thumbnail-container">
+                  <button type="button" class="thumbnail-item active"
+                          aria-controls="basis-sample-1" aria-pressed="true">
+                    <img src="./static/images/sample_1/sample_1_source.png" alt="Sample 1">
+                  </button>
+                  <button type="button" class="thumbnail-item"
+                          aria-controls="basis-sample-2" aria-pressed="false">
+                    <img src="./static/images/sample_2/sample_2_source.png" alt="Sample 2">
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <script>
+              (() => {
+                const demo = document.querySelector('#basis-demo');
+                const thumbnails = demo.querySelectorAll('button[aria-controls]');
+
+                thumbnails.forEach((thumbnail) => {
+                  thumbnail.addEventListener('click', () => {
+                    thumbnails.forEach((button) => {
+                      const selected = button === thumbnail;
+                      const panel = document.getElementById(button.getAttribute('aria-controls'));
+
+                      panel.hidden = !selected;
+                      button.classList.toggle('active', selected);
+                      button.setAttribute('aria-pressed', String(selected));
+                    });
+                  });
+                });
+              })();
+            </script>
+            <br />
+            
+            
+            
+          
+
+          
+
+
+
+          
+
+          <p class="content">
+            By traversing the PC directions—equivalent to modifying only the blending weights while keeping all other Gaussian attributes fixed—the rendered avatars exhibit diverse expressions.
+          </p>
+
+          <div class="content is-size-6"
+              style="margin: 1rem 0; padding: 0.8rem 1rem;
+                      background: #f5f7fa; border-left: 3px solid #7a8ca5;
+                      color: #4a5568;">
+            <strong>Note.</strong>
+            We omit PC1 and PC2, which mainly control the avatar's global brightness and color.
+            We show results from PC3 to PC7, which produce visually distinct results.
+          </div>
+          <br />
+          <br />
+      
+            
+
+
+            
+            <div style=font-size:25px>
+              <p>
+                <b>
+                  Visualization of the Blending Weights during Animation
+                </b>
+              </p>
+            </div>
+            <br />
+
+            <video id="demo_ablation_blending_weight_1" autoplay muted loop playsinline height="100%">
+              <source src="./static/videos/blending_weight_visualization_1.mp4"
+              type="video/mp4">
+            </video>
+
+            <video id="demo_ablation_blending_weight_2" autoplay muted loop playsinline height="100%">
+              <source src="./static/videos/blending_weight_visualization_2.mp4"
+              type="video/mp4">
+            </video>
+
+
+
+
+
+
+
+
+
+
+
+
+
+            <!-- <div class="container is-max-desktop">
+              <div class="video-carousel-group">
+                <div id="results-carousel" class="carousel results-carousel" data-group="group3">
+                  <div class="item item-cross_id_reenactment_1">
+                  
+                  <div class="container">
+                    <div id="basis-grid-1" class="basis-grid"></div>
+                  </div>
+
+                  <style>
+                    .basis-grid {
+                      display: grid;
+                      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+                      gap: 1rem;
+                    }
+                    .basis-card {
+                      min-width: 0;
+                      padding: 1rem;
+                      border: 1px solid #ddd;
+                      border-radius: 8px;
+                    }
+                    .basis-card img {
+                      display: block;
+                      width: 100%;
+                      height: 190px;
+                      object-fit: contain;
+                    }
+                    .basis-card input {
+                      width: 100%;
+                    }
+                  </style>
+
+                  <script>
+                  (() => {
+                    const DIR = "./static/images/sample_1";
+                    const PREFIX =
+                      "sample_1";
+
+                    const stepsPerBasis = {
+                      2: 20, 3: 20, 4: 20, 5: 20, 6: 20
+                    };
+
+                    const grid = document.querySelector("#basis-grid-1");
+
+                    const sourceCard = document.createElement("section");
+                    sourceCard.className = "basis-card";
+                    sourceCard.innerHTML = `
+                      <h3 class="title is-5">Source Image</h3>
+                      <img src="./static/images/sample_1/sample_1_source.png"
+                          alt="Source image"
+                          style="display:block;width:100%;height:190px;object-fit:contain">
+                    `;
+                    grid.appendChild(sourceCard);
+
+                    Object.entries(stepsPerBasis).forEach(([basis, count]) => {
+                      const b = basis.padStart(2, "0");
+                      const card = document.createElement("section");
+                      card.className = "basis-card";
+                      card.innerHTML = `
+                        <h3 class="title is-5">PC${Number(b) + 1}</h3>
+                        <img alt="Basis ${b}">
+                        <label>Step <span>00</span></label>
+                        <input type="range" min="0" max="${count - 1}" value="0">
+                      `;
+
+                      const img = card.querySelector("img");
+                      const slider = card.querySelector("input");
+                      const label = card.querySelector("label span");
+
+                      function encodePath(path) {
+                        return path.split("/").map(encodeURIComponent).join("/");
+                      }
+
+                      function update() {
+                        const step = String(slider.value).padStart(2, "0");
+                        label.textContent = step;
+
+                        const file = `${DIR}/${PREFIX}_basis_${b}_step${step}.png`;
+                        img.src = `${DIR}/${PREFIX}_basis_${b}_step${step}.png`
+                                  .split("/")
+                                  .map((part, i) => i === 0 ? part : encodeURIComponent(part))
+                                  .join("/");
+                      }
+
+                      slider.addEventListener("input", update);
+                      update();
+                      grid.appendChild(card);
+                    });
+                  })();
+                  </script>
+                  </div>
+
+                  <div class="item item-cross_id_reenactment_2">
+                  
+                  <div class="container">
+                    <div id="basis-grid-2" class="basis-grid"></div>
+                  </div>
+
+                  <style>
+                    .basis-grid {
+                      display: grid;
+                      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+                      gap: 1rem;
+                    }
+                    .basis-card {
+                      min-width: 0;
+                      padding: 1rem;
+                      border: 1px solid #ddd;
+                      border-radius: 8px;
+                    }
+                    .basis-card img {
+                      display: block;
+                      width: 100%;
+                      height: 190px;
+                      object-fit: contain;
+                    }
+                    .basis-card input {
+                      width: 100%;
+                    }
+                  </style>
+
+                  <script>
+                  (() => {
+                    const DIR = "./static/images/sample_2";
+                    const PREFIX =
+                      "sample_2";
+
+                    const stepsPerBasis = {
+                      2: 20, 3: 20, 4: 20, 5: 20, 6: 20
+                    };
+
+                    const grid = document.querySelector("#basis-grid-2");
+
+                    const sourceCard = document.createElement("section");
+                    sourceCard.className = "basis-card";
+                    sourceCard.innerHTML = `
+                      <h3 class="title is-5">Source Image</h3>
+                      <img src="./static/images/sample_2/sample_2_source.png"
+                          alt="Source image"
+                          style="display:block;width:100%;height:190px;object-fit:contain">
+                    `;
+                    grid.appendChild(sourceCard);
+
+                    Object.entries(stepsPerBasis).forEach(([basis, count]) => {
+                      const b = basis.padStart(2, "0");
+                      const card = document.createElement("section");
+                      card.className = "basis-card";
+                      card.innerHTML = `
+                        <h3 class="title is-5">PC${Number(b) + 1}</h3>
+                        <img alt="Basis ${b}">
+                        <label>Step <span>00</span></label>
+                        <input type="range" min="0" max="${count - 1}" value="0">
+                      `;
+
+                      const img = card.querySelector("img");
+                      const slider = card.querySelector("input");
+                      const label = card.querySelector("label span");
+
+                      function encodePath(path) {
+                        return path.split("/").map(encodeURIComponent).join("/");
+                      }
+
+                      function update() {
+                        const step = String(slider.value).padStart(2, "0");
+                        label.textContent = step;
+
+                        const file = `${DIR}/${PREFIX}_basis_${b}_step${step}.png`;
+                        img.src = `${DIR}/${PREFIX}_basis_${b}_step${step}.png`
+                                  .split("/")
+                                  .map((part, i) => i === 0 ? part : encodeURIComponent(part))
+                                  .join("/");
+                      }
+
+                      slider.addEventListener("input", update);
+                      update();
+                      grid.appendChild(card);
+                    });
+                  })();
+                  </script>
+                  </div>
+
+                </div>
+
+                <div class="thumbnail-navigation" data-group="group3">
+                  <div class="thumbnail-container">
+                    <div class="thumbnail-item active" data-index="0">
+                      <img src="static/images/self_1.jpg" alt="Video 1">
+                    </div>
+                    <div class="thumbnail-item" data-index="1">
+                      <img src="static/images/self_2.jpg" alt="Video 2">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div> -->
+
+
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+<pre><code>@article{zhao2026gaublend,
+  title={GauBlend: Dynamic Gaussian Blending Bases via One-Step Diffusion for One-Shot Animatable Head Avatars},
+  author={Zhao, Shuling and Hung, Andrew and Zhou, Boyao and Xu, Dan},
+  journal={arXiv preprint arXiv:xxxx.xxxxx},
+  year={2026}
+}</code></pre>
+
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <a class="icon-link"
+         href="">
+        <i class="fas fa-file-pdf"></i>
+      </a>
+      <a class="icon-link" href="https://github.com/ShaelynZ/gaublend" class="external-link" disabled>
+        <i class="fab fa-github"></i>
+      </a>
+      
+    </div>
+
+    <div class="content has-text-centered">
+        <p>
+            The website template is borrowed from <a
+            href="https://nerfies.github.io/">Nerfies</a>.
+        </p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
